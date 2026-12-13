@@ -1,0 +1,7 @@
+# Private credentials
+secrets.h
+
+# Temporary files
+*.bak
+*.tmp
+.DS_Store
