@@ -143,7 +143,7 @@ Hybrid-LiFi-WiFi-Communication/
 ```
 
 ### My contribution
-### ESP32 Transmitter Development
+### ESP32 Receiver Development
 
 - Developed the ESP32-based transmitter module.
 - Implemented message processing and transmission logic.
@@ -179,4 +179,5 @@ See the [LICENSE](LICENSE) file for details.
 
 This repository represents the collaborative work of the project team.
 
-Team members may showcase the project in their individual portfolios while appropriately acknowledging the original project and the contributions of other team members.
+Original Repository:
+[View Original Project](https://github.com/abhishek-007a/-Hybrid-LiFi-WiFi-Communication.git)
