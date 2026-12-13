@@ -278,4 +278,89 @@ void processWiFi() {
   if (strcmp(packet, "REGISTER") == 0) {
     Serial.print("Transmitter registered: ");
     Serial.println(transmitterIP);
----END RECEIVER---
+    return;
+  }
+
+  if (strncmp(packet, "WIFI:", 5) != 0) {
+    Serial.print("Unknown Wi-Fi packet: ");
+    Serial.println(packet);
+    return;
+  }
+
+  char* idText = packet + 5;
+  char* separator = strchr(idText, ':');
+
+  if (separator == nullptr) {
+    Serial.println("Invalid Wi-Fi message format");
+    return;
+  }
+
+  *separator = '\0';
+
+  const char* payload = separator + 1;
+
+  if (!isValidID(idText)) {
+    Serial.println("Invalid Wi-Fi message ID");
+    return;
+  }
+
+  unsigned long id = strtoul(idText, nullptr, 10);
+
+  if (alreadyDelivered(id)) {
+    Serial.print("Duplicate Wi-Fi message ignored: ID ");
+    Serial.println(id);
+
+    sendAck(idText);
+    sendIRAck();
+
+    return;
+  }
+
+  Serial.print("Wi-Fi fallback received [ID ");
+  Serial.print(id);
+  Serial.print("]: ");
+  Serial.println(payload);
+
+  rememberDelivered(id);
+
+  sendAck(idText);
+  sendIRAck();
+}
+
+// -------- Setup --------
+
+void setup() {
+  Serial.begin(115200);
+
+  analogReadResolution(12);
+  pinMode(SENSOR_PIN, INPUT);
+
+  pinMode(IR_ACK_LED_PIN, OUTPUT);
+  digitalWrite(IR_ACK_LED_PIN, LOW);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+
+  Serial.print("Connecting to Wi-Fi");
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nESP32 B connected!");
+
+  Serial.print("ESP32 B IP: ");
+  Serial.println(WiFi.localIP());
+
+  udp.begin(RX_PORT);
+
+  Serial.println("LiFi and Wi-Fi receiver ready");
+}
+
+// -------- Main loop --------
+
+void loop() {
+  processWiFi();
+  processLiFi();
+}
